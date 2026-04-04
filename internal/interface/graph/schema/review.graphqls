@@ -1,0 +1,42 @@
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+type Review {
+  id: ID!
+  product: Product!
+  user: User!
+  rating: Int!
+  title: String
+  body: String!
+  status: ReviewStatus!
+  helpfulCount: Int!
+  isVerifiedPurchase: Boolean!
+  createdAt: DateTime!
+}
+
+type ReviewConnection {
+  edges: [ReviewEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ReviewEdge {
+  cursor: String!
+  node: Review!
+}
+
+input CreateReviewInput {
+  productId: ID!
+  rating: Int!
+  title: String
+  body: String!
+}
+
+extend type Mutation {
+  createReview(input: CreateReviewInput!): Review!
+  updateReview(id: ID!, rating: Int, title: String, body: String): Review!
+  deleteReview(id: ID!): Boolean!
+  markReviewHelpful(id: ID!): Review!
+}

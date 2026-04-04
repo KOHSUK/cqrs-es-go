@@ -1,0 +1,7 @@
+scalar DateTime
+scalar Decimal
+scalar Upload
+
+type Query
+type Mutation
+type Subscription

@@ -1,0 +1,55 @@
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+type Coupon {
+  id: ID!
+  code: String!
+  description: String
+  discountType: DiscountType!
+  discountValue: Decimal!
+  minimumOrderAmount: Decimal
+  maximumDiscountAmount: Decimal
+  expiresAt: DateTime
+  isValid: Boolean!
+}
+
+type Cart {
+  id: ID!
+  items: [CartItem!]!
+  itemCount: Int!
+  subtotal: Decimal!
+  discount: Decimal!
+  shippingFee: Decimal
+  tax: Decimal!
+  total: Decimal!
+  couponCode: String
+  appliedCoupon: Coupon
+  updatedAt: DateTime!
+}
+
+type CartItem {
+  id: ID!
+  product: Product!
+  variant: ProductVariant
+  quantity: Int!
+  unitPrice: Decimal!
+  subtotal: Decimal!
+}
+
+extend type Query {
+  cart(id: ID!): Cart
+  myCart: Cart
+  validateCoupon(code: String!, cartId: ID!): Coupon
+}
+
+extend type Mutation {
+  createCart: Cart!
+  addToCart(cartId: ID!, productId: ID!, variantId: ID, quantity: Int!): Cart!
+  updateCartItem(cartId: ID!, itemId: ID!, quantity: Int!): Cart!
+  removeFromCart(cartId: ID!, itemId: ID!): Cart!
+  clearCart(cartId: ID!): Cart!
+  applyCoupon(cartId: ID!, code: String!): Cart!
+  removeCoupon(cartId: ID!): Cart!
+}

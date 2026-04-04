@@ -1,0 +1,62 @@
+enum AddressType {
+  HOME
+  WORK
+  OTHER
+}
+
+type Address {
+  id: ID!
+  type: AddressType!
+  postalCode: String!
+  prefecture: String!
+  city: String!
+  street: String!
+  building: String
+  recipientName: String!
+  phoneNumber: String!
+  isDefault: Boolean!
+}
+
+input AddressInput {
+  type: AddressType!
+  postalCode: String!
+  prefecture: String!
+  city: String!
+  street: String!
+  building: String
+  recipientName: String!
+  phoneNumber: String!
+  isDefault: Boolean
+}
+
+type User {
+  id: ID!
+  email: String!
+  name: String!
+  phoneNumber: String
+  avatarUrl: String
+  addresses: [Address!]!
+  defaultAddress: Address
+  orders(first: Int, after: String): OrderConnection!
+  wishlist: [Product!]!
+  reviews: [Review!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+extend type Query {
+  me: User
+}
+
+extend type Mutation {
+  updateProfile(name: String, phoneNumber: String): User!
+  updateEmail(newEmail: String!, password: String!): User!
+  updatePassword(currentPassword: String!, newPassword: String!): Boolean!
+  uploadAvatar(file: Upload!): User!
+  addToWishlist(productId: ID!): User!
+  removeFromWishlist(productId: ID!): User!
+  addAddress(input: AddressInput!): Address!
+  updateAddress(id: ID!, input: AddressInput!): Address!
+  deleteAddress(id: ID!): Boolean!
+  setDefaultAddress(id: ID!): User!
+}

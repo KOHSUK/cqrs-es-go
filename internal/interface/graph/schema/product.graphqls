@@ -1,0 +1,127 @@
+enum ProductSortField {
+  PRICE
+  CREATED_AT
+  NAME
+  POPULARITY
+  RATING
+}
+
+type Category {
+  id: ID!
+  name: String!
+  slug: String!
+  description: String
+  imageUrl: String
+  parent: Category
+  children: [Category!]!
+  products(first: Int, after: String, filter: ProductFilterInput): ProductConnection!
+  productCount: Int!
+}
+
+type Product {
+  id: ID!
+  name: String!
+  slug: String!
+  description: String!
+  shortDescription: String
+  sku: String!
+  price: Decimal!
+  compareAtPrice: Decimal
+  taxRate: Decimal!
+  priceWithTax: Decimal!
+  currency: String!
+  category: Category!
+  tags: [String!]!
+  images: [ProductImage!]!
+  mainImage: ProductImage
+  variants: [ProductVariant!]!
+  defaultVariant: ProductVariant
+  attributes: [ProductAttribute!]!
+  stock: StockInfo!
+  rating: Float
+  reviewCount: Int!
+  reviews(first: Int, after: String): ReviewConnection!
+  relatedProducts: [Product!]!
+  isActive: Boolean!
+  isFeatured: Boolean!
+  metaTitle: String
+  metaDescription: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type ProductImage {
+  id: ID!
+  url: String!
+  altText: String
+  sortOrder: Int!
+}
+
+type ProductVariant {
+  id: ID!
+  product: Product!
+  name: String!
+  sku: String!
+  price: Decimal
+  stock: StockInfo!
+  options: [VariantOption!]!
+}
+
+type VariantOption {
+  name: String!
+  value: String!
+}
+
+type ProductAttribute {
+  name: String!
+  value: String!
+}
+
+type StockInfo {
+  quantity: Int!
+  isInStock: Boolean!
+  isBackorderable: Boolean!
+  lowStockThreshold: Int
+  isLowStock: Boolean!
+}
+
+type ProductConnection {
+  edges: [ProductEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ProductEdge {
+  cursor: String!
+  node: Product!
+}
+
+input ProductFilterInput {
+  categoryId: ID
+  categorySlug: String
+  priceMin: Decimal
+  priceMax: Decimal
+  tags: [String!]
+  inStockOnly: Boolean
+  ratingMin: Float
+  search: String
+}
+
+input ProductSortInput {
+  field: ProductSortField!
+  order: SortOrder!
+}
+
+extend type Query {
+  category(id: ID, slug: String): Category
+  categories(parentId: ID): [Category!]!
+  rootCategories: [Category!]!
+  product(id: ID, slug: String): Product
+  products(
+    first: Int
+    after: String
+    filter: ProductFilterInput
+    sort: ProductSortInput
+  ): ProductConnection!
+  featuredProducts(limit: Int): [Product!]!
+  searchProducts(query: String!, first: Int, after: String): ProductConnection!
+}

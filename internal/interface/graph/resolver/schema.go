@@ -1,4 +1,4 @@
-package graph
+package resolver
 
 // This file will be automatically regenerated based on the schema, any resolver
 // implementations
@@ -9,7 +9,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/kohsuk/cqrs-es-go/internal/interface/query/graph/model"
+	"github.com/kohsuk/cqrs-es-go/internal/interface/graph/generated"
+	"github.com/kohsuk/cqrs-es-go/internal/interface/graph/model"
 )
 
 // CreateTodo is the resolver for the createTodo field.
@@ -22,11 +23,11 @@ func (r *queryResolver) Todos(ctx context.Context) ([]*model.Todo, error) {
 	panic(fmt.Errorf("not implemented: Todos - todos"))
 }
 
-// Mutation returns MutationResolver implementation.
-func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
+// Mutation returns generated.MutationResolver implementation.
+func (r *Resolver) Mutation() generated.MutationResolver { return &mutationResolver{r} }
 
-// Query returns QueryResolver implementation.
-func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
+// Query returns generated.QueryResolver implementation.
+func (r *Resolver) Query() generated.QueryResolver { return &queryResolver{r} }
 
 type mutationResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }

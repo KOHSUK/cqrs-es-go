@@ -1,0 +1,119 @@
+enum OrderStatus {
+  PENDING
+  PAYMENT_PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  BANK_TRANSFER
+  CONVENIENCE_STORE
+  PAY_PAY
+  AMAZON_PAY
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum ShipmentStatus {
+  PREPARING
+  SHIPPED
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED
+}
+
+type Order {
+  id: ID!
+  orderNumber: String!
+  user: User!
+  status: OrderStatus!
+  items: [OrderItem!]!
+  shippingAddress: Address!
+  billingAddress: Address
+  subtotal: Decimal!
+  discount: Decimal!
+  shippingFee: Decimal!
+  tax: Decimal!
+  total: Decimal!
+  coupon: Coupon
+  payment: Payment!
+  shipment: Shipment
+  notes: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type OrderItem {
+  id: ID!
+  product: Product!
+  variant: ProductVariant
+  productName: String!
+  variantName: String
+  quantity: Int!
+  unitPrice: Decimal!
+  subtotal: Decimal!
+}
+
+type OrderConnection {
+  edges: [OrderEdge!]!
+  pageInfo: PageInfo!
+}
+
+type OrderEdge {
+  cursor: String!
+  node: Order!
+}
+
+type Payment {
+  id: ID!
+  order: Order!
+  method: PaymentMethod!
+  status: PaymentStatus!
+  amount: Decimal!
+  transactionId: String
+  paidAt: DateTime
+  createdAt: DateTime!
+}
+
+type Shipment {
+  id: ID!
+  order: Order!
+  carrier: String!
+  trackingNumber: String
+  trackingUrl: String
+  estimatedDeliveryAt: DateTime
+  shippedAt: DateTime
+  deliveredAt: DateTime
+  status: ShipmentStatus!
+}
+
+input PlaceOrderInput {
+  cartId: ID!
+  shippingAddressId: ID!
+  billingAddressId: ID
+  paymentMethod: PaymentMethod!
+  notes: String
+}
+
+extend type Query {
+  order(id: ID!): Order
+  orderByNumber(orderNumber: String!): Order
+  myOrders(first: Int, after: String, status: OrderStatus): OrderConnection!
+}
+
+extend type Mutation {
+  placeOrder(input: PlaceOrderInput!): Order!
+  cancelOrder(id: ID!, reason: String): Order!
+}

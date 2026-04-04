@@ -1,0 +1,4 @@
+extend type Subscription {
+  orderStatusUpdated(orderId: ID!): Order!
+  stockUpdated(productId: ID!): StockInfo!
+}

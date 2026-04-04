@@ -1,18 +1,18 @@
 # Where are all the schema files located? globs are supported eg  src/**/*.graphqls
 schema:
-  - graph/*.graphqls
+  - graph/schema/*.graphqls
 
 # Where should the generated server code go?
 exec:
-  package: graph
-  layout: single-file # Only other option is "follow-schema," ie multi-file.
+  package: generated
+  layout: follow-schema # Only other option is "single-file," ie multi-file.
 
   # Only for single-file layout:
-  filename: graph/generated.go
+  #filename: graph/generated.go
 
   # Only for follow-schema layout:
-  # dir: graph
-  # filename_template: "{name}.generated.go"
+  dir: graph/generated
+  filename_template: "{name}.go"
 
   # Optional: Maximum number of goroutines in concurrency to use per child resolvers(default: unlimited)
   # worker_limit: 1000
@@ -40,15 +40,15 @@ model:
 
 # Where should the resolver implementations go?
 resolver:
-  package: graph
+  package: resolver
   layout: follow-schema # Only other option is "single-file."
 
   # Only for single-file layout:
   # filename: graph/resolver.go
 
   # Only for follow-schema layout:
-  dir: graph
-  filename_template: "{name}.resolvers.go"
+  dir: graph/resolver
+  filename_template: "{name}.go"
 
   # Optional: turn on to not generate template comments above resolvers
   # omit_template_comment: false
