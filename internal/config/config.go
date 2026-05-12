@@ -17,6 +17,7 @@ type (
 		PG              PGConfig
 		Web             WebConfig
 		ShutdownTimeout time.Duration `envconfig:"SHUTDOWN_TIMEOUT" default:"30s"`
+		Aws             AwsConfig
 	}
 )
 

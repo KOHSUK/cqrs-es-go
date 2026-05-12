@@ -2,25 +2,852 @@
 
 package model
 
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"strconv"
+)
+
+type Address struct {
+	ID            string      `json:"id"`
+	Type          AddressType `json:"type"`
+	PostalCode    string      `json:"postalCode"`
+	Prefecture    string      `json:"prefecture"`
+	City          string      `json:"city"`
+	Street        string      `json:"street"`
+	Building      *string     `json:"building,omitempty"`
+	RecipientName string      `json:"recipientName"`
+	PhoneNumber   string      `json:"phoneNumber"`
+	IsDefault     bool        `json:"isDefault"`
+}
+
+type AddressInput struct {
+	Type          AddressType `json:"type"`
+	PostalCode    string      `json:"postalCode"`
+	Prefecture    string      `json:"prefecture"`
+	City          string      `json:"city"`
+	Street        string      `json:"street"`
+	Building      *string     `json:"building,omitempty"`
+	RecipientName string      `json:"recipientName"`
+	PhoneNumber   string      `json:"phoneNumber"`
+	IsDefault     *bool       `json:"isDefault,omitempty"`
+}
+
+type AuthPayload struct {
+	AccessToken  string `json:"accessToken"`
+	RefreshToken string `json:"refreshToken"`
+	User         *User  `json:"user"`
+}
+
+type Cart struct {
+	ID            string      `json:"id"`
+	Items         []*CartItem `json:"items"`
+	ItemCount     int32       `json:"itemCount"`
+	Subtotal      string      `json:"subtotal"`
+	Discount      string      `json:"discount"`
+	ShippingFee   *string     `json:"shippingFee,omitempty"`
+	Tax           string      `json:"tax"`
+	Total         string      `json:"total"`
+	CouponCode    *string     `json:"couponCode,omitempty"`
+	AppliedCoupon *Coupon     `json:"appliedCoupon,omitempty"`
+	UpdatedAt     string      `json:"updatedAt"`
+}
+
+type CartItem struct {
+	ID        string          `json:"id"`
+	Product   *Product        `json:"product"`
+	Variant   *ProductVariant `json:"variant,omitempty"`
+	Quantity  int32           `json:"quantity"`
+	UnitPrice string          `json:"unitPrice"`
+	Subtotal  string          `json:"subtotal"`
+}
+
+type Category struct {
+	ID           string             `json:"id"`
+	Name         string             `json:"name"`
+	Slug         string             `json:"slug"`
+	Description  *string            `json:"description,omitempty"`
+	ImageURL     *string            `json:"imageUrl,omitempty"`
+	Parent       *Category          `json:"parent,omitempty"`
+	Children     []*Category        `json:"children"`
+	Products     *ProductConnection `json:"products"`
+	ProductCount int32              `json:"productCount"`
+}
+
+type Coupon struct {
+	ID                    string       `json:"id"`
+	Code                  string       `json:"code"`
+	Description           *string      `json:"description,omitempty"`
+	DiscountType          DiscountType `json:"discountType"`
+	DiscountValue         string       `json:"discountValue"`
+	MinimumOrderAmount    *string      `json:"minimumOrderAmount,omitempty"`
+	MaximumDiscountAmount *string      `json:"maximumDiscountAmount,omitempty"`
+	ExpiresAt             *string      `json:"expiresAt,omitempty"`
+	IsValid               bool         `json:"isValid"`
+}
+
+type CreateReviewInput struct {
+	ProductID string  `json:"productId"`
+	Rating    int32   `json:"rating"`
+	Title     *string `json:"title,omitempty"`
+	Body      string  `json:"body"`
+}
+
 type Mutation struct {
 }
 
-type NewTodo struct {
-	Text   string `json:"text"`
-	UserID string `json:"userId"`
+type Order struct {
+	ID              string       `json:"id"`
+	OrderNumber     string       `json:"orderNumber"`
+	User            *User        `json:"user"`
+	Status          OrderStatus  `json:"status"`
+	Items           []*OrderItem `json:"items"`
+	ShippingAddress *Address     `json:"shippingAddress"`
+	BillingAddress  *Address     `json:"billingAddress,omitempty"`
+	Subtotal        string       `json:"subtotal"`
+	Discount        string       `json:"discount"`
+	ShippingFee     string       `json:"shippingFee"`
+	Tax             string       `json:"tax"`
+	Total           string       `json:"total"`
+	Coupon          *Coupon      `json:"coupon,omitempty"`
+	Payment         *Payment     `json:"payment"`
+	Shipment        *Shipment    `json:"shipment,omitempty"`
+	Notes           *string      `json:"notes,omitempty"`
+	CreatedAt       string       `json:"createdAt"`
+	UpdatedAt       string       `json:"updatedAt"`
+}
+
+type OrderConnection struct {
+	Edges    []*OrderEdge `json:"edges"`
+	PageInfo *PageInfo    `json:"pageInfo"`
+}
+
+type OrderEdge struct {
+	Cursor string `json:"cursor"`
+	Node   *Order `json:"node"`
+}
+
+type OrderItem struct {
+	ID          string          `json:"id"`
+	Product     *Product        `json:"product"`
+	Variant     *ProductVariant `json:"variant,omitempty"`
+	ProductName string          `json:"productName"`
+	VariantName *string         `json:"variantName,omitempty"`
+	Quantity    int32           `json:"quantity"`
+	UnitPrice   string          `json:"unitPrice"`
+	Subtotal    string          `json:"subtotal"`
+}
+
+type PageInfo struct {
+	HasNextPage     bool    `json:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty"`
+	EndCursor       *string `json:"endCursor,omitempty"`
+	TotalCount      int32   `json:"totalCount"`
+}
+
+type Payment struct {
+	ID            string        `json:"id"`
+	Order         *Order        `json:"order"`
+	Method        PaymentMethod `json:"method"`
+	Status        PaymentStatus `json:"status"`
+	Amount        string        `json:"amount"`
+	TransactionID *string       `json:"transactionId,omitempty"`
+	PaidAt        *string       `json:"paidAt,omitempty"`
+	CreatedAt     string        `json:"createdAt"`
+}
+
+type PlaceOrderInput struct {
+	CartID            string        `json:"cartId"`
+	ShippingAddressID string        `json:"shippingAddressId"`
+	BillingAddressID  *string       `json:"billingAddressId,omitempty"`
+	PaymentMethod     PaymentMethod `json:"paymentMethod"`
+	Notes             *string       `json:"notes,omitempty"`
+}
+
+type Product struct {
+	ID               string              `json:"id"`
+	Name             string              `json:"name"`
+	Slug             string              `json:"slug"`
+	Description      string              `json:"description"`
+	ShortDescription *string             `json:"shortDescription,omitempty"`
+	Sku              string              `json:"sku"`
+	Price            string              `json:"price"`
+	CompareAtPrice   *string             `json:"compareAtPrice,omitempty"`
+	TaxRate          string              `json:"taxRate"`
+	PriceWithTax     string              `json:"priceWithTax"`
+	Currency         string              `json:"currency"`
+	Category         *Category           `json:"category"`
+	Tags             []string            `json:"tags"`
+	Images           []*ProductImage     `json:"images"`
+	MainImage        *ProductImage       `json:"mainImage,omitempty"`
+	Variants         []*ProductVariant   `json:"variants"`
+	DefaultVariant   *ProductVariant     `json:"defaultVariant,omitempty"`
+	Attributes       []*ProductAttribute `json:"attributes"`
+	Stock            *StockInfo          `json:"stock"`
+	Rating           *float64            `json:"rating,omitempty"`
+	ReviewCount      int32               `json:"reviewCount"`
+	Reviews          *ReviewConnection   `json:"reviews"`
+	RelatedProducts  []*Product          `json:"relatedProducts"`
+	IsActive         bool                `json:"isActive"`
+	IsFeatured       bool                `json:"isFeatured"`
+	MetaTitle        *string             `json:"metaTitle,omitempty"`
+	MetaDescription  *string             `json:"metaDescription,omitempty"`
+	CreatedAt        string              `json:"createdAt"`
+	UpdatedAt        string              `json:"updatedAt"`
+}
+
+type ProductAttribute struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+type ProductConnection struct {
+	Edges    []*ProductEdge `json:"edges"`
+	PageInfo *PageInfo      `json:"pageInfo"`
+}
+
+type ProductEdge struct {
+	Cursor string   `json:"cursor"`
+	Node   *Product `json:"node"`
+}
+
+type ProductFilterInput struct {
+	CategoryID   *string  `json:"categoryId,omitempty"`
+	CategorySlug *string  `json:"categorySlug,omitempty"`
+	PriceMin     *string  `json:"priceMin,omitempty"`
+	PriceMax     *string  `json:"priceMax,omitempty"`
+	Tags         []string `json:"tags,omitempty"`
+	InStockOnly  *bool    `json:"inStockOnly,omitempty"`
+	RatingMin    *float64 `json:"ratingMin,omitempty"`
+	Search       *string  `json:"search,omitempty"`
+}
+
+type ProductImage struct {
+	ID        string  `json:"id"`
+	URL       string  `json:"url"`
+	AltText   *string `json:"altText,omitempty"`
+	SortOrder int32   `json:"sortOrder"`
+}
+
+type ProductSortInput struct {
+	Field ProductSortField `json:"field"`
+	Order SortOrder        `json:"order"`
+}
+
+type ProductVariant struct {
+	ID      string           `json:"id"`
+	Product *Product         `json:"product"`
+	Name    string           `json:"name"`
+	Sku     string           `json:"sku"`
+	Price   *string          `json:"price,omitempty"`
+	Stock   *StockInfo       `json:"stock"`
+	Options []*VariantOption `json:"options"`
 }
 
 type Query struct {
 }
 
-type Todo struct {
-	ID   string `json:"id"`
-	Text string `json:"text"`
-	Done bool   `json:"done"`
-	User *User  `json:"user"`
+type Review struct {
+	ID                 string       `json:"id"`
+	Product            *Product     `json:"product"`
+	User               *User        `json:"user"`
+	Rating             int32        `json:"rating"`
+	Title              *string      `json:"title,omitempty"`
+	Body               string       `json:"body"`
+	Status             ReviewStatus `json:"status"`
+	HelpfulCount       int32        `json:"helpfulCount"`
+	IsVerifiedPurchase bool         `json:"isVerifiedPurchase"`
+	CreatedAt          string       `json:"createdAt"`
+}
+
+type ReviewConnection struct {
+	Edges    []*ReviewEdge `json:"edges"`
+	PageInfo *PageInfo     `json:"pageInfo"`
+}
+
+type ReviewEdge struct {
+	Cursor string  `json:"cursor"`
+	Node   *Review `json:"node"`
+}
+
+type Shipment struct {
+	ID                  string         `json:"id"`
+	Order               *Order         `json:"order"`
+	Carrier             string         `json:"carrier"`
+	TrackingNumber      *string        `json:"trackingNumber,omitempty"`
+	TrackingURL         *string        `json:"trackingUrl,omitempty"`
+	EstimatedDeliveryAt *string        `json:"estimatedDeliveryAt,omitempty"`
+	ShippedAt           *string        `json:"shippedAt,omitempty"`
+	DeliveredAt         *string        `json:"deliveredAt,omitempty"`
+	Status              ShipmentStatus `json:"status"`
+}
+
+type StockInfo struct {
+	Quantity          int32  `json:"quantity"`
+	IsInStock         bool   `json:"isInStock"`
+	IsBackorderable   bool   `json:"isBackorderable"`
+	LowStockThreshold *int32 `json:"lowStockThreshold,omitempty"`
+	IsLowStock        bool   `json:"isLowStock"`
+}
+
+type Subscription struct {
 }
 
 type User struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID             string           `json:"id"`
+	Email          string           `json:"email"`
+	Name           string           `json:"name"`
+	PhoneNumber    *string          `json:"phoneNumber,omitempty"`
+	AvatarURL      *string          `json:"avatarUrl,omitempty"`
+	Addresses      []*Address       `json:"addresses"`
+	DefaultAddress *Address         `json:"defaultAddress,omitempty"`
+	Orders         *OrderConnection `json:"orders"`
+	Wishlist       []*Product       `json:"wishlist"`
+	Reviews        []*Review        `json:"reviews"`
+	CreatedAt      string           `json:"createdAt"`
+	UpdatedAt      string           `json:"updatedAt"`
+}
+
+type VariantOption struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+type AddressType string
+
+const (
+	AddressTypeHome  AddressType = "HOME"
+	AddressTypeWork  AddressType = "WORK"
+	AddressTypeOther AddressType = "OTHER"
+)
+
+var AllAddressType = []AddressType{
+	AddressTypeHome,
+	AddressTypeWork,
+	AddressTypeOther,
+}
+
+func (e AddressType) IsValid() bool {
+	switch e {
+	case AddressTypeHome, AddressTypeWork, AddressTypeOther:
+		return true
+	}
+	return false
+}
+
+func (e AddressType) String() string {
+	return string(e)
+}
+
+func (e *AddressType) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = AddressType(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid AddressType", str)
+	}
+	return nil
+}
+
+func (e AddressType) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *AddressType) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e AddressType) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type DiscountType string
+
+const (
+	DiscountTypePercentage  DiscountType = "PERCENTAGE"
+	DiscountTypeFixedAmount DiscountType = "FIXED_AMOUNT"
+)
+
+var AllDiscountType = []DiscountType{
+	DiscountTypePercentage,
+	DiscountTypeFixedAmount,
+}
+
+func (e DiscountType) IsValid() bool {
+	switch e {
+	case DiscountTypePercentage, DiscountTypeFixedAmount:
+		return true
+	}
+	return false
+}
+
+func (e DiscountType) String() string {
+	return string(e)
+}
+
+func (e *DiscountType) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = DiscountType(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid DiscountType", str)
+	}
+	return nil
+}
+
+func (e DiscountType) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *DiscountType) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e DiscountType) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type OrderStatus string
+
+const (
+	OrderStatusPending        OrderStatus = "PENDING"
+	OrderStatusPaymentPending OrderStatus = "PAYMENT_PENDING"
+	OrderStatusPaid           OrderStatus = "PAID"
+	OrderStatusProcessing     OrderStatus = "PROCESSING"
+	OrderStatusShipped        OrderStatus = "SHIPPED"
+	OrderStatusDelivered      OrderStatus = "DELIVERED"
+	OrderStatusCancelled      OrderStatus = "CANCELLED"
+	OrderStatusRefunded       OrderStatus = "REFUNDED"
+)
+
+var AllOrderStatus = []OrderStatus{
+	OrderStatusPending,
+	OrderStatusPaymentPending,
+	OrderStatusPaid,
+	OrderStatusProcessing,
+	OrderStatusShipped,
+	OrderStatusDelivered,
+	OrderStatusCancelled,
+	OrderStatusRefunded,
+}
+
+func (e OrderStatus) IsValid() bool {
+	switch e {
+	case OrderStatusPending, OrderStatusPaymentPending, OrderStatusPaid, OrderStatusProcessing, OrderStatusShipped, OrderStatusDelivered, OrderStatusCancelled, OrderStatusRefunded:
+		return true
+	}
+	return false
+}
+
+func (e OrderStatus) String() string {
+	return string(e)
+}
+
+func (e *OrderStatus) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = OrderStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid OrderStatus", str)
+	}
+	return nil
+}
+
+func (e OrderStatus) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *OrderStatus) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e OrderStatus) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type PaymentMethod string
+
+const (
+	PaymentMethodCreditCard       PaymentMethod = "CREDIT_CARD"
+	PaymentMethodBankTransfer     PaymentMethod = "BANK_TRANSFER"
+	PaymentMethodConvenienceStore PaymentMethod = "CONVENIENCE_STORE"
+	PaymentMethodPayPay           PaymentMethod = "PAY_PAY"
+	PaymentMethodAmazonPay        PaymentMethod = "AMAZON_PAY"
+)
+
+var AllPaymentMethod = []PaymentMethod{
+	PaymentMethodCreditCard,
+	PaymentMethodBankTransfer,
+	PaymentMethodConvenienceStore,
+	PaymentMethodPayPay,
+	PaymentMethodAmazonPay,
+}
+
+func (e PaymentMethod) IsValid() bool {
+	switch e {
+	case PaymentMethodCreditCard, PaymentMethodBankTransfer, PaymentMethodConvenienceStore, PaymentMethodPayPay, PaymentMethodAmazonPay:
+		return true
+	}
+	return false
+}
+
+func (e PaymentMethod) String() string {
+	return string(e)
+}
+
+func (e *PaymentMethod) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = PaymentMethod(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid PaymentMethod", str)
+	}
+	return nil
+}
+
+func (e PaymentMethod) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *PaymentMethod) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e PaymentMethod) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type PaymentStatus string
+
+const (
+	PaymentStatusPending    PaymentStatus = "PENDING"
+	PaymentStatusAuthorized PaymentStatus = "AUTHORIZED"
+	PaymentStatusCaptured   PaymentStatus = "CAPTURED"
+	PaymentStatusFailed     PaymentStatus = "FAILED"
+	PaymentStatusRefunded   PaymentStatus = "REFUNDED"
+)
+
+var AllPaymentStatus = []PaymentStatus{
+	PaymentStatusPending,
+	PaymentStatusAuthorized,
+	PaymentStatusCaptured,
+	PaymentStatusFailed,
+	PaymentStatusRefunded,
+}
+
+func (e PaymentStatus) IsValid() bool {
+	switch e {
+	case PaymentStatusPending, PaymentStatusAuthorized, PaymentStatusCaptured, PaymentStatusFailed, PaymentStatusRefunded:
+		return true
+	}
+	return false
+}
+
+func (e PaymentStatus) String() string {
+	return string(e)
+}
+
+func (e *PaymentStatus) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = PaymentStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid PaymentStatus", str)
+	}
+	return nil
+}
+
+func (e PaymentStatus) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *PaymentStatus) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e PaymentStatus) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type ProductSortField string
+
+const (
+	ProductSortFieldPrice      ProductSortField = "PRICE"
+	ProductSortFieldCreatedAt  ProductSortField = "CREATED_AT"
+	ProductSortFieldName       ProductSortField = "NAME"
+	ProductSortFieldPopularity ProductSortField = "POPULARITY"
+	ProductSortFieldRating     ProductSortField = "RATING"
+)
+
+var AllProductSortField = []ProductSortField{
+	ProductSortFieldPrice,
+	ProductSortFieldCreatedAt,
+	ProductSortFieldName,
+	ProductSortFieldPopularity,
+	ProductSortFieldRating,
+}
+
+func (e ProductSortField) IsValid() bool {
+	switch e {
+	case ProductSortFieldPrice, ProductSortFieldCreatedAt, ProductSortFieldName, ProductSortFieldPopularity, ProductSortFieldRating:
+		return true
+	}
+	return false
+}
+
+func (e ProductSortField) String() string {
+	return string(e)
+}
+
+func (e *ProductSortField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ProductSortField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ProductSortField", str)
+	}
+	return nil
+}
+
+func (e ProductSortField) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ProductSortField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ProductSortField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type ReviewStatus string
+
+const (
+	ReviewStatusPending  ReviewStatus = "PENDING"
+	ReviewStatusApproved ReviewStatus = "APPROVED"
+	ReviewStatusRejected ReviewStatus = "REJECTED"
+)
+
+var AllReviewStatus = []ReviewStatus{
+	ReviewStatusPending,
+	ReviewStatusApproved,
+	ReviewStatusRejected,
+}
+
+func (e ReviewStatus) IsValid() bool {
+	switch e {
+	case ReviewStatusPending, ReviewStatusApproved, ReviewStatusRejected:
+		return true
+	}
+	return false
+}
+
+func (e ReviewStatus) String() string {
+	return string(e)
+}
+
+func (e *ReviewStatus) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ReviewStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ReviewStatus", str)
+	}
+	return nil
+}
+
+func (e ReviewStatus) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ReviewStatus) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ReviewStatus) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type ShipmentStatus string
+
+const (
+	ShipmentStatusPreparing      ShipmentStatus = "PREPARING"
+	ShipmentStatusShipped        ShipmentStatus = "SHIPPED"
+	ShipmentStatusInTransit      ShipmentStatus = "IN_TRANSIT"
+	ShipmentStatusOutForDelivery ShipmentStatus = "OUT_FOR_DELIVERY"
+	ShipmentStatusDelivered      ShipmentStatus = "DELIVERED"
+	ShipmentStatusFailed         ShipmentStatus = "FAILED"
+)
+
+var AllShipmentStatus = []ShipmentStatus{
+	ShipmentStatusPreparing,
+	ShipmentStatusShipped,
+	ShipmentStatusInTransit,
+	ShipmentStatusOutForDelivery,
+	ShipmentStatusDelivered,
+	ShipmentStatusFailed,
+}
+
+func (e ShipmentStatus) IsValid() bool {
+	switch e {
+	case ShipmentStatusPreparing, ShipmentStatusShipped, ShipmentStatusInTransit, ShipmentStatusOutForDelivery, ShipmentStatusDelivered, ShipmentStatusFailed:
+		return true
+	}
+	return false
+}
+
+func (e ShipmentStatus) String() string {
+	return string(e)
+}
+
+func (e *ShipmentStatus) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ShipmentStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ShipmentStatus", str)
+	}
+	return nil
+}
+
+func (e ShipmentStatus) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ShipmentStatus) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ShipmentStatus) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type SortOrder string
+
+const (
+	SortOrderAsc  SortOrder = "ASC"
+	SortOrderDesc SortOrder = "DESC"
+)
+
+var AllSortOrder = []SortOrder{
+	SortOrderAsc,
+	SortOrderDesc,
+}
+
+func (e SortOrder) IsValid() bool {
+	switch e {
+	case SortOrderAsc, SortOrderDesc:
+		return true
+	}
+	return false
+}
+
+func (e SortOrder) String() string {
+	return string(e)
+}
+
+func (e *SortOrder) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = SortOrder(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid SortOrder", str)
+	}
+	return nil
+}
+
+func (e SortOrder) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *SortOrder) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e SortOrder) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
 }

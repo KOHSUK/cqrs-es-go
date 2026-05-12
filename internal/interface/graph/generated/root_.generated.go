@@ -23,30 +23,319 @@ type Config = graphql.Config[ResolverRoot, DirectiveRoot, ComplexityRoot]
 type ResolverRoot interface {
 	Mutation() MutationResolver
 	Query() QueryResolver
+	Subscription() SubscriptionResolver
 }
 
 type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	Address struct {
+		Building      func(childComplexity int) int
+		City          func(childComplexity int) int
+		ID            func(childComplexity int) int
+		IsDefault     func(childComplexity int) int
+		PhoneNumber   func(childComplexity int) int
+		PostalCode    func(childComplexity int) int
+		Prefecture    func(childComplexity int) int
+		RecipientName func(childComplexity int) int
+		Street        func(childComplexity int) int
+		Type          func(childComplexity int) int
+	}
+
+	AuthPayload struct {
+		AccessToken  func(childComplexity int) int
+		RefreshToken func(childComplexity int) int
+		User         func(childComplexity int) int
+	}
+
+	Cart struct {
+		AppliedCoupon func(childComplexity int) int
+		CouponCode    func(childComplexity int) int
+		Discount      func(childComplexity int) int
+		ID            func(childComplexity int) int
+		ItemCount     func(childComplexity int) int
+		Items         func(childComplexity int) int
+		ShippingFee   func(childComplexity int) int
+		Subtotal      func(childComplexity int) int
+		Tax           func(childComplexity int) int
+		Total         func(childComplexity int) int
+		UpdatedAt     func(childComplexity int) int
+	}
+
+	CartItem struct {
+		ID        func(childComplexity int) int
+		Product   func(childComplexity int) int
+		Quantity  func(childComplexity int) int
+		Subtotal  func(childComplexity int) int
+		UnitPrice func(childComplexity int) int
+		Variant   func(childComplexity int) int
+	}
+
+	Category struct {
+		Children     func(childComplexity int) int
+		Description  func(childComplexity int) int
+		ID           func(childComplexity int) int
+		ImageURL     func(childComplexity int) int
+		Name         func(childComplexity int) int
+		Parent       func(childComplexity int) int
+		ProductCount func(childComplexity int) int
+		Products     func(childComplexity int, first *int32, after *string, filter *model.ProductFilterInput) int
+		Slug         func(childComplexity int) int
+	}
+
+	Coupon struct {
+		Code                  func(childComplexity int) int
+		Description           func(childComplexity int) int
+		DiscountType          func(childComplexity int) int
+		DiscountValue         func(childComplexity int) int
+		ExpiresAt             func(childComplexity int) int
+		ID                    func(childComplexity int) int
+		IsValid               func(childComplexity int) int
+		MaximumDiscountAmount func(childComplexity int) int
+		MinimumOrderAmount    func(childComplexity int) int
+	}
+
 	Mutation struct {
-		CreateTodo func(childComplexity int, input model.NewTodo) int
+		AddAddress           func(childComplexity int, input model.AddressInput) int
+		AddToCart            func(childComplexity int, cartID string, productID string, variantID *string, quantity int32) int
+		AddToWishlist        func(childComplexity int, productID string) int
+		ApplyCoupon          func(childComplexity int, cartID string, code string) int
+		CancelOrder          func(childComplexity int, id string, reason *string) int
+		ClearCart            func(childComplexity int, cartID string) int
+		CreateCart           func(childComplexity int) int
+		CreateReview         func(childComplexity int, input model.CreateReviewInput) int
+		DeleteAddress        func(childComplexity int, id string) int
+		DeleteReview         func(childComplexity int, id string) int
+		Login                func(childComplexity int, email string, password string) int
+		Logout               func(childComplexity int) int
+		MarkReviewHelpful    func(childComplexity int, id string) int
+		PlaceOrder           func(childComplexity int, input model.PlaceOrderInput) int
+		RefreshToken         func(childComplexity int, refreshToken string) int
+		Register             func(childComplexity int, email string, password string, name string) int
+		RemoveCoupon         func(childComplexity int, cartID string) int
+		RemoveFromCart       func(childComplexity int, cartID string, itemID string) int
+		RemoveFromWishlist   func(childComplexity int, productID string) int
+		RequestPasswordReset func(childComplexity int, email string) int
+		ResetPassword        func(childComplexity int, token string, newPassword string) int
+		SetDefaultAddress    func(childComplexity int, id string) int
+		UpdateAddress        func(childComplexity int, id string, input model.AddressInput) int
+		UpdateCartItem       func(childComplexity int, cartID string, itemID string, quantity int32) int
+		UpdateEmail          func(childComplexity int, newEmail string, password string) int
+		UpdatePassword       func(childComplexity int, currentPassword string, newPassword string) int
+		UpdateProfile        func(childComplexity int, name *string, phoneNumber *string) int
+		UpdateReview         func(childComplexity int, id string, rating *int32, title *string, body *string) int
+		UploadAvatar         func(childComplexity int, file graphql.Upload) int
+	}
+
+	Order struct {
+		BillingAddress  func(childComplexity int) int
+		Coupon          func(childComplexity int) int
+		CreatedAt       func(childComplexity int) int
+		Discount        func(childComplexity int) int
+		ID              func(childComplexity int) int
+		Items           func(childComplexity int) int
+		Notes           func(childComplexity int) int
+		OrderNumber     func(childComplexity int) int
+		Payment         func(childComplexity int) int
+		Shipment        func(childComplexity int) int
+		ShippingAddress func(childComplexity int) int
+		ShippingFee     func(childComplexity int) int
+		Status          func(childComplexity int) int
+		Subtotal        func(childComplexity int) int
+		Tax             func(childComplexity int) int
+		Total           func(childComplexity int) int
+		UpdatedAt       func(childComplexity int) int
+		User            func(childComplexity int) int
+	}
+
+	OrderConnection struct {
+		Edges    func(childComplexity int) int
+		PageInfo func(childComplexity int) int
+	}
+
+	OrderEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	OrderItem struct {
+		ID          func(childComplexity int) int
+		Product     func(childComplexity int) int
+		ProductName func(childComplexity int) int
+		Quantity    func(childComplexity int) int
+		Subtotal    func(childComplexity int) int
+		UnitPrice   func(childComplexity int) int
+		Variant     func(childComplexity int) int
+		VariantName func(childComplexity int) int
+	}
+
+	PageInfo struct {
+		EndCursor       func(childComplexity int) int
+		HasNextPage     func(childComplexity int) int
+		HasPreviousPage func(childComplexity int) int
+		StartCursor     func(childComplexity int) int
+		TotalCount      func(childComplexity int) int
+	}
+
+	Payment struct {
+		Amount        func(childComplexity int) int
+		CreatedAt     func(childComplexity int) int
+		ID            func(childComplexity int) int
+		Method        func(childComplexity int) int
+		Order         func(childComplexity int) int
+		PaidAt        func(childComplexity int) int
+		Status        func(childComplexity int) int
+		TransactionID func(childComplexity int) int
+	}
+
+	Product struct {
+		Attributes       func(childComplexity int) int
+		Category         func(childComplexity int) int
+		CompareAtPrice   func(childComplexity int) int
+		CreatedAt        func(childComplexity int) int
+		Currency         func(childComplexity int) int
+		DefaultVariant   func(childComplexity int) int
+		Description      func(childComplexity int) int
+		ID               func(childComplexity int) int
+		Images           func(childComplexity int) int
+		IsActive         func(childComplexity int) int
+		IsFeatured       func(childComplexity int) int
+		MainImage        func(childComplexity int) int
+		MetaDescription  func(childComplexity int) int
+		MetaTitle        func(childComplexity int) int
+		Name             func(childComplexity int) int
+		Price            func(childComplexity int) int
+		PriceWithTax     func(childComplexity int) int
+		Rating           func(childComplexity int) int
+		RelatedProducts  func(childComplexity int) int
+		ReviewCount      func(childComplexity int) int
+		Reviews          func(childComplexity int, first *int32, after *string) int
+		ShortDescription func(childComplexity int) int
+		Sku              func(childComplexity int) int
+		Slug             func(childComplexity int) int
+		Stock            func(childComplexity int) int
+		Tags             func(childComplexity int) int
+		TaxRate          func(childComplexity int) int
+		UpdatedAt        func(childComplexity int) int
+		Variants         func(childComplexity int) int
+	}
+
+	ProductAttribute struct {
+		Name  func(childComplexity int) int
+		Value func(childComplexity int) int
+	}
+
+	ProductConnection struct {
+		Edges    func(childComplexity int) int
+		PageInfo func(childComplexity int) int
+	}
+
+	ProductEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	ProductImage struct {
+		AltText   func(childComplexity int) int
+		ID        func(childComplexity int) int
+		SortOrder func(childComplexity int) int
+		URL       func(childComplexity int) int
+	}
+
+	ProductVariant struct {
+		ID      func(childComplexity int) int
+		Name    func(childComplexity int) int
+		Options func(childComplexity int) int
+		Price   func(childComplexity int) int
+		Product func(childComplexity int) int
+		Sku     func(childComplexity int) int
+		Stock   func(childComplexity int) int
 	}
 
 	Query struct {
-		Todos func(childComplexity int) int
+		Cart             func(childComplexity int, id string) int
+		Categories       func(childComplexity int, parentID *string) int
+		Category         func(childComplexity int, id *string, slug *string) int
+		FeaturedProducts func(childComplexity int, limit *int32) int
+		Me               func(childComplexity int) int
+		MyCart           func(childComplexity int) int
+		MyOrders         func(childComplexity int, first *int32, after *string, status *model.OrderStatus) int
+		Order            func(childComplexity int, id string) int
+		OrderByNumber    func(childComplexity int, orderNumber string) int
+		Product          func(childComplexity int, id *string, slug *string) int
+		Products         func(childComplexity int, first *int32, after *string, filter *model.ProductFilterInput, sort *model.ProductSortInput) int
+		RootCategories   func(childComplexity int) int
+		SearchProducts   func(childComplexity int, query string, first *int32, after *string) int
+		ValidateCoupon   func(childComplexity int, code string, cartID string) int
 	}
 
-	Todo struct {
-		Done func(childComplexity int) int
-		ID   func(childComplexity int) int
-		Text func(childComplexity int) int
-		User func(childComplexity int) int
+	Review struct {
+		Body               func(childComplexity int) int
+		CreatedAt          func(childComplexity int) int
+		HelpfulCount       func(childComplexity int) int
+		ID                 func(childComplexity int) int
+		IsVerifiedPurchase func(childComplexity int) int
+		Product            func(childComplexity int) int
+		Rating             func(childComplexity int) int
+		Status             func(childComplexity int) int
+		Title              func(childComplexity int) int
+		User               func(childComplexity int) int
+	}
+
+	ReviewConnection struct {
+		Edges    func(childComplexity int) int
+		PageInfo func(childComplexity int) int
+	}
+
+	ReviewEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	Shipment struct {
+		Carrier             func(childComplexity int) int
+		DeliveredAt         func(childComplexity int) int
+		EstimatedDeliveryAt func(childComplexity int) int
+		ID                  func(childComplexity int) int
+		Order               func(childComplexity int) int
+		ShippedAt           func(childComplexity int) int
+		Status              func(childComplexity int) int
+		TrackingNumber      func(childComplexity int) int
+		TrackingURL         func(childComplexity int) int
+	}
+
+	StockInfo struct {
+		IsBackorderable   func(childComplexity int) int
+		IsInStock         func(childComplexity int) int
+		IsLowStock        func(childComplexity int) int
+		LowStockThreshold func(childComplexity int) int
+		Quantity          func(childComplexity int) int
+	}
+
+	Subscription struct {
+		OrderStatusUpdated func(childComplexity int, orderID string) int
+		StockUpdated       func(childComplexity int, productID string) int
 	}
 
 	User struct {
-		ID   func(childComplexity int) int
-		Name func(childComplexity int) int
+		Addresses      func(childComplexity int) int
+		AvatarURL      func(childComplexity int) int
+		CreatedAt      func(childComplexity int) int
+		DefaultAddress func(childComplexity int) int
+		Email          func(childComplexity int) int
+		ID             func(childComplexity int) int
+		Name           func(childComplexity int) int
+		Orders         func(childComplexity int, first *int32, after *string) int
+		PhoneNumber    func(childComplexity int) int
+		Reviews        func(childComplexity int) int
+		UpdatedAt      func(childComplexity int) int
+		Wishlist       func(childComplexity int) int
+	}
+
+	VariantOption struct {
+		Name  func(childComplexity int) int
+		Value func(childComplexity int) int
 	}
 }
 
@@ -64,52 +353,1720 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	_ = ec
 	switch typeName + "." + field {
 
-	case "Mutation.createTodo":
-		if e.ComplexityRoot.Mutation.CreateTodo == nil {
+	case "Address.building":
+		if e.ComplexityRoot.Address.Building == nil {
 			break
 		}
 
-		args, err := ec.field_Mutation_createTodo_args(ctx, rawArgs)
+		return e.ComplexityRoot.Address.Building(childComplexity), true
+
+	case "Address.city":
+		if e.ComplexityRoot.Address.City == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Address.City(childComplexity), true
+
+	case "Address.id":
+		if e.ComplexityRoot.Address.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Address.ID(childComplexity), true
+
+	case "Address.isDefault":
+		if e.ComplexityRoot.Address.IsDefault == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Address.IsDefault(childComplexity), true
+
+	case "Address.phoneNumber":
+		if e.ComplexityRoot.Address.PhoneNumber == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Address.PhoneNumber(childComplexity), true
+
+	case "Address.postalCode":
+		if e.ComplexityRoot.Address.PostalCode == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Address.PostalCode(childComplexity), true
+
+	case "Address.prefecture":
+		if e.ComplexityRoot.Address.Prefecture == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Address.Prefecture(childComplexity), true
+
+	case "Address.recipientName":
+		if e.ComplexityRoot.Address.RecipientName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Address.RecipientName(childComplexity), true
+
+	case "Address.street":
+		if e.ComplexityRoot.Address.Street == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Address.Street(childComplexity), true
+
+	case "Address.type":
+		if e.ComplexityRoot.Address.Type == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Address.Type(childComplexity), true
+
+	case "AuthPayload.accessToken":
+		if e.ComplexityRoot.AuthPayload.AccessToken == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AuthPayload.AccessToken(childComplexity), true
+
+	case "AuthPayload.refreshToken":
+		if e.ComplexityRoot.AuthPayload.RefreshToken == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AuthPayload.RefreshToken(childComplexity), true
+
+	case "AuthPayload.user":
+		if e.ComplexityRoot.AuthPayload.User == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AuthPayload.User(childComplexity), true
+
+	case "Cart.appliedCoupon":
+		if e.ComplexityRoot.Cart.AppliedCoupon == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.AppliedCoupon(childComplexity), true
+
+	case "Cart.couponCode":
+		if e.ComplexityRoot.Cart.CouponCode == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.CouponCode(childComplexity), true
+
+	case "Cart.discount":
+		if e.ComplexityRoot.Cart.Discount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.Discount(childComplexity), true
+
+	case "Cart.id":
+		if e.ComplexityRoot.Cart.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.ID(childComplexity), true
+
+	case "Cart.itemCount":
+		if e.ComplexityRoot.Cart.ItemCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.ItemCount(childComplexity), true
+
+	case "Cart.items":
+		if e.ComplexityRoot.Cart.Items == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.Items(childComplexity), true
+
+	case "Cart.shippingFee":
+		if e.ComplexityRoot.Cart.ShippingFee == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.ShippingFee(childComplexity), true
+
+	case "Cart.subtotal":
+		if e.ComplexityRoot.Cart.Subtotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.Subtotal(childComplexity), true
+
+	case "Cart.tax":
+		if e.ComplexityRoot.Cart.Tax == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.Tax(childComplexity), true
+
+	case "Cart.total":
+		if e.ComplexityRoot.Cart.Total == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.Total(childComplexity), true
+
+	case "Cart.updatedAt":
+		if e.ComplexityRoot.Cart.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Cart.UpdatedAt(childComplexity), true
+
+	case "CartItem.id":
+		if e.ComplexityRoot.CartItem.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CartItem.ID(childComplexity), true
+
+	case "CartItem.product":
+		if e.ComplexityRoot.CartItem.Product == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CartItem.Product(childComplexity), true
+
+	case "CartItem.quantity":
+		if e.ComplexityRoot.CartItem.Quantity == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CartItem.Quantity(childComplexity), true
+
+	case "CartItem.subtotal":
+		if e.ComplexityRoot.CartItem.Subtotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CartItem.Subtotal(childComplexity), true
+
+	case "CartItem.unitPrice":
+		if e.ComplexityRoot.CartItem.UnitPrice == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CartItem.UnitPrice(childComplexity), true
+
+	case "CartItem.variant":
+		if e.ComplexityRoot.CartItem.Variant == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CartItem.Variant(childComplexity), true
+
+	case "Category.children":
+		if e.ComplexityRoot.Category.Children == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Category.Children(childComplexity), true
+
+	case "Category.description":
+		if e.ComplexityRoot.Category.Description == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Category.Description(childComplexity), true
+
+	case "Category.id":
+		if e.ComplexityRoot.Category.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Category.ID(childComplexity), true
+
+	case "Category.imageUrl":
+		if e.ComplexityRoot.Category.ImageURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Category.ImageURL(childComplexity), true
+
+	case "Category.name":
+		if e.ComplexityRoot.Category.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Category.Name(childComplexity), true
+
+	case "Category.parent":
+		if e.ComplexityRoot.Category.Parent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Category.Parent(childComplexity), true
+
+	case "Category.productCount":
+		if e.ComplexityRoot.Category.ProductCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Category.ProductCount(childComplexity), true
+
+	case "Category.products":
+		if e.ComplexityRoot.Category.Products == nil {
+			break
+		}
+
+		args, err := ec.field_Category_products_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutation.CreateTodo(childComplexity, args["input"].(model.NewTodo)), true
+		return e.ComplexityRoot.Category.Products(childComplexity, args["first"].(*int32), args["after"].(*string), args["filter"].(*model.ProductFilterInput)), true
 
-	case "Query.todos":
-		if e.ComplexityRoot.Query.Todos == nil {
+	case "Category.slug":
+		if e.ComplexityRoot.Category.Slug == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Query.Todos(childComplexity), true
+		return e.ComplexityRoot.Category.Slug(childComplexity), true
 
-	case "Todo.done":
-		if e.ComplexityRoot.Todo.Done == nil {
+	case "Coupon.code":
+		if e.ComplexityRoot.Coupon.Code == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Todo.Done(childComplexity), true
+		return e.ComplexityRoot.Coupon.Code(childComplexity), true
 
-	case "Todo.id":
-		if e.ComplexityRoot.Todo.ID == nil {
+	case "Coupon.description":
+		if e.ComplexityRoot.Coupon.Description == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Todo.ID(childComplexity), true
+		return e.ComplexityRoot.Coupon.Description(childComplexity), true
 
-	case "Todo.text":
-		if e.ComplexityRoot.Todo.Text == nil {
+	case "Coupon.discountType":
+		if e.ComplexityRoot.Coupon.DiscountType == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Todo.Text(childComplexity), true
+		return e.ComplexityRoot.Coupon.DiscountType(childComplexity), true
 
-	case "Todo.user":
-		if e.ComplexityRoot.Todo.User == nil {
+	case "Coupon.discountValue":
+		if e.ComplexityRoot.Coupon.DiscountValue == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Todo.User(childComplexity), true
+		return e.ComplexityRoot.Coupon.DiscountValue(childComplexity), true
+
+	case "Coupon.expiresAt":
+		if e.ComplexityRoot.Coupon.ExpiresAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Coupon.ExpiresAt(childComplexity), true
+
+	case "Coupon.id":
+		if e.ComplexityRoot.Coupon.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Coupon.ID(childComplexity), true
+
+	case "Coupon.isValid":
+		if e.ComplexityRoot.Coupon.IsValid == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Coupon.IsValid(childComplexity), true
+
+	case "Coupon.maximumDiscountAmount":
+		if e.ComplexityRoot.Coupon.MaximumDiscountAmount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Coupon.MaximumDiscountAmount(childComplexity), true
+
+	case "Coupon.minimumOrderAmount":
+		if e.ComplexityRoot.Coupon.MinimumOrderAmount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Coupon.MinimumOrderAmount(childComplexity), true
+
+	case "Mutation.addAddress":
+		if e.ComplexityRoot.Mutation.AddAddress == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addAddress_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddAddress(childComplexity, args["input"].(model.AddressInput)), true
+
+	case "Mutation.addToCart":
+		if e.ComplexityRoot.Mutation.AddToCart == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addToCart_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddToCart(childComplexity, args["cartId"].(string), args["productId"].(string), args["variantId"].(*string), args["quantity"].(int32)), true
+
+	case "Mutation.addToWishlist":
+		if e.ComplexityRoot.Mutation.AddToWishlist == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addToWishlist_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.AddToWishlist(childComplexity, args["productId"].(string)), true
+
+	case "Mutation.applyCoupon":
+		if e.ComplexityRoot.Mutation.ApplyCoupon == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_applyCoupon_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ApplyCoupon(childComplexity, args["cartId"].(string), args["code"].(string)), true
+
+	case "Mutation.cancelOrder":
+		if e.ComplexityRoot.Mutation.CancelOrder == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_cancelOrder_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CancelOrder(childComplexity, args["id"].(string), args["reason"].(*string)), true
+
+	case "Mutation.clearCart":
+		if e.ComplexityRoot.Mutation.ClearCart == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_clearCart_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ClearCart(childComplexity, args["cartId"].(string)), true
+
+	case "Mutation.createCart":
+		if e.ComplexityRoot.Mutation.CreateCart == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.CreateCart(childComplexity), true
+
+	case "Mutation.createReview":
+		if e.ComplexityRoot.Mutation.CreateReview == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createReview_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateReview(childComplexity, args["input"].(model.CreateReviewInput)), true
+
+	case "Mutation.deleteAddress":
+		if e.ComplexityRoot.Mutation.DeleteAddress == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteAddress_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteAddress(childComplexity, args["id"].(string)), true
+
+	case "Mutation.deleteReview":
+		if e.ComplexityRoot.Mutation.DeleteReview == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteReview_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteReview(childComplexity, args["id"].(string)), true
+
+	case "Mutation.login":
+		if e.ComplexityRoot.Mutation.Login == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_login_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.Login(childComplexity, args["email"].(string), args["password"].(string)), true
+
+	case "Mutation.logout":
+		if e.ComplexityRoot.Mutation.Logout == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.Logout(childComplexity), true
+
+	case "Mutation.markReviewHelpful":
+		if e.ComplexityRoot.Mutation.MarkReviewHelpful == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_markReviewHelpful_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.MarkReviewHelpful(childComplexity, args["id"].(string)), true
+
+	case "Mutation.placeOrder":
+		if e.ComplexityRoot.Mutation.PlaceOrder == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_placeOrder_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.PlaceOrder(childComplexity, args["input"].(model.PlaceOrderInput)), true
+
+	case "Mutation.refreshToken":
+		if e.ComplexityRoot.Mutation.RefreshToken == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_refreshToken_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RefreshToken(childComplexity, args["refreshToken"].(string)), true
+
+	case "Mutation.register":
+		if e.ComplexityRoot.Mutation.Register == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_register_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.Register(childComplexity, args["email"].(string), args["password"].(string), args["name"].(string)), true
+
+	case "Mutation.removeCoupon":
+		if e.ComplexityRoot.Mutation.RemoveCoupon == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_removeCoupon_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RemoveCoupon(childComplexity, args["cartId"].(string)), true
+
+	case "Mutation.removeFromCart":
+		if e.ComplexityRoot.Mutation.RemoveFromCart == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_removeFromCart_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RemoveFromCart(childComplexity, args["cartId"].(string), args["itemId"].(string)), true
+
+	case "Mutation.removeFromWishlist":
+		if e.ComplexityRoot.Mutation.RemoveFromWishlist == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_removeFromWishlist_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RemoveFromWishlist(childComplexity, args["productId"].(string)), true
+
+	case "Mutation.requestPasswordReset":
+		if e.ComplexityRoot.Mutation.RequestPasswordReset == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_requestPasswordReset_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RequestPasswordReset(childComplexity, args["email"].(string)), true
+
+	case "Mutation.resetPassword":
+		if e.ComplexityRoot.Mutation.ResetPassword == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_resetPassword_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ResetPassword(childComplexity, args["token"].(string), args["newPassword"].(string)), true
+
+	case "Mutation.setDefaultAddress":
+		if e.ComplexityRoot.Mutation.SetDefaultAddress == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setDefaultAddress_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetDefaultAddress(childComplexity, args["id"].(string)), true
+
+	case "Mutation.updateAddress":
+		if e.ComplexityRoot.Mutation.UpdateAddress == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateAddress_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateAddress(childComplexity, args["id"].(string), args["input"].(model.AddressInput)), true
+
+	case "Mutation.updateCartItem":
+		if e.ComplexityRoot.Mutation.UpdateCartItem == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateCartItem_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateCartItem(childComplexity, args["cartId"].(string), args["itemId"].(string), args["quantity"].(int32)), true
+
+	case "Mutation.updateEmail":
+		if e.ComplexityRoot.Mutation.UpdateEmail == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateEmail_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateEmail(childComplexity, args["newEmail"].(string), args["password"].(string)), true
+
+	case "Mutation.updatePassword":
+		if e.ComplexityRoot.Mutation.UpdatePassword == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updatePassword_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdatePassword(childComplexity, args["currentPassword"].(string), args["newPassword"].(string)), true
+
+	case "Mutation.updateProfile":
+		if e.ComplexityRoot.Mutation.UpdateProfile == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateProfile_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateProfile(childComplexity, args["name"].(*string), args["phoneNumber"].(*string)), true
+
+	case "Mutation.updateReview":
+		if e.ComplexityRoot.Mutation.UpdateReview == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateReview_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateReview(childComplexity, args["id"].(string), args["rating"].(*int32), args["title"].(*string), args["body"].(*string)), true
+
+	case "Mutation.uploadAvatar":
+		if e.ComplexityRoot.Mutation.UploadAvatar == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_uploadAvatar_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UploadAvatar(childComplexity, args["file"].(graphql.Upload)), true
+
+	case "Order.billingAddress":
+		if e.ComplexityRoot.Order.BillingAddress == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.BillingAddress(childComplexity), true
+
+	case "Order.coupon":
+		if e.ComplexityRoot.Order.Coupon == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Coupon(childComplexity), true
+
+	case "Order.createdAt":
+		if e.ComplexityRoot.Order.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.CreatedAt(childComplexity), true
+
+	case "Order.discount":
+		if e.ComplexityRoot.Order.Discount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Discount(childComplexity), true
+
+	case "Order.id":
+		if e.ComplexityRoot.Order.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.ID(childComplexity), true
+
+	case "Order.items":
+		if e.ComplexityRoot.Order.Items == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Items(childComplexity), true
+
+	case "Order.notes":
+		if e.ComplexityRoot.Order.Notes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Notes(childComplexity), true
+
+	case "Order.orderNumber":
+		if e.ComplexityRoot.Order.OrderNumber == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.OrderNumber(childComplexity), true
+
+	case "Order.payment":
+		if e.ComplexityRoot.Order.Payment == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Payment(childComplexity), true
+
+	case "Order.shipment":
+		if e.ComplexityRoot.Order.Shipment == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Shipment(childComplexity), true
+
+	case "Order.shippingAddress":
+		if e.ComplexityRoot.Order.ShippingAddress == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.ShippingAddress(childComplexity), true
+
+	case "Order.shippingFee":
+		if e.ComplexityRoot.Order.ShippingFee == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.ShippingFee(childComplexity), true
+
+	case "Order.status":
+		if e.ComplexityRoot.Order.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Status(childComplexity), true
+
+	case "Order.subtotal":
+		if e.ComplexityRoot.Order.Subtotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Subtotal(childComplexity), true
+
+	case "Order.tax":
+		if e.ComplexityRoot.Order.Tax == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Tax(childComplexity), true
+
+	case "Order.total":
+		if e.ComplexityRoot.Order.Total == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.Total(childComplexity), true
+
+	case "Order.updatedAt":
+		if e.ComplexityRoot.Order.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.UpdatedAt(childComplexity), true
+
+	case "Order.user":
+		if e.ComplexityRoot.Order.User == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Order.User(childComplexity), true
+
+	case "OrderConnection.edges":
+		if e.ComplexityRoot.OrderConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderConnection.Edges(childComplexity), true
+
+	case "OrderConnection.pageInfo":
+		if e.ComplexityRoot.OrderConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderConnection.PageInfo(childComplexity), true
+
+	case "OrderEdge.cursor":
+		if e.ComplexityRoot.OrderEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderEdge.Cursor(childComplexity), true
+
+	case "OrderEdge.node":
+		if e.ComplexityRoot.OrderEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderEdge.Node(childComplexity), true
+
+	case "OrderItem.id":
+		if e.ComplexityRoot.OrderItem.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderItem.ID(childComplexity), true
+
+	case "OrderItem.product":
+		if e.ComplexityRoot.OrderItem.Product == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderItem.Product(childComplexity), true
+
+	case "OrderItem.productName":
+		if e.ComplexityRoot.OrderItem.ProductName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderItem.ProductName(childComplexity), true
+
+	case "OrderItem.quantity":
+		if e.ComplexityRoot.OrderItem.Quantity == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderItem.Quantity(childComplexity), true
+
+	case "OrderItem.subtotal":
+		if e.ComplexityRoot.OrderItem.Subtotal == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderItem.Subtotal(childComplexity), true
+
+	case "OrderItem.unitPrice":
+		if e.ComplexityRoot.OrderItem.UnitPrice == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderItem.UnitPrice(childComplexity), true
+
+	case "OrderItem.variant":
+		if e.ComplexityRoot.OrderItem.Variant == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderItem.Variant(childComplexity), true
+
+	case "OrderItem.variantName":
+		if e.ComplexityRoot.OrderItem.VariantName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrderItem.VariantName(childComplexity), true
+
+	case "PageInfo.endCursor":
+		if e.ComplexityRoot.PageInfo.EndCursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PageInfo.EndCursor(childComplexity), true
+
+	case "PageInfo.hasNextPage":
+		if e.ComplexityRoot.PageInfo.HasNextPage == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PageInfo.HasNextPage(childComplexity), true
+
+	case "PageInfo.hasPreviousPage":
+		if e.ComplexityRoot.PageInfo.HasPreviousPage == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PageInfo.HasPreviousPage(childComplexity), true
+
+	case "PageInfo.startCursor":
+		if e.ComplexityRoot.PageInfo.StartCursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PageInfo.StartCursor(childComplexity), true
+
+	case "PageInfo.totalCount":
+		if e.ComplexityRoot.PageInfo.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PageInfo.TotalCount(childComplexity), true
+
+	case "Payment.amount":
+		if e.ComplexityRoot.Payment.Amount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Payment.Amount(childComplexity), true
+
+	case "Payment.createdAt":
+		if e.ComplexityRoot.Payment.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Payment.CreatedAt(childComplexity), true
+
+	case "Payment.id":
+		if e.ComplexityRoot.Payment.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Payment.ID(childComplexity), true
+
+	case "Payment.method":
+		if e.ComplexityRoot.Payment.Method == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Payment.Method(childComplexity), true
+
+	case "Payment.order":
+		if e.ComplexityRoot.Payment.Order == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Payment.Order(childComplexity), true
+
+	case "Payment.paidAt":
+		if e.ComplexityRoot.Payment.PaidAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Payment.PaidAt(childComplexity), true
+
+	case "Payment.status":
+		if e.ComplexityRoot.Payment.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Payment.Status(childComplexity), true
+
+	case "Payment.transactionId":
+		if e.ComplexityRoot.Payment.TransactionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Payment.TransactionID(childComplexity), true
+
+	case "Product.attributes":
+		if e.ComplexityRoot.Product.Attributes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Attributes(childComplexity), true
+
+	case "Product.category":
+		if e.ComplexityRoot.Product.Category == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Category(childComplexity), true
+
+	case "Product.compareAtPrice":
+		if e.ComplexityRoot.Product.CompareAtPrice == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.CompareAtPrice(childComplexity), true
+
+	case "Product.createdAt":
+		if e.ComplexityRoot.Product.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.CreatedAt(childComplexity), true
+
+	case "Product.currency":
+		if e.ComplexityRoot.Product.Currency == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Currency(childComplexity), true
+
+	case "Product.defaultVariant":
+		if e.ComplexityRoot.Product.DefaultVariant == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.DefaultVariant(childComplexity), true
+
+	case "Product.description":
+		if e.ComplexityRoot.Product.Description == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Description(childComplexity), true
+
+	case "Product.id":
+		if e.ComplexityRoot.Product.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.ID(childComplexity), true
+
+	case "Product.images":
+		if e.ComplexityRoot.Product.Images == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Images(childComplexity), true
+
+	case "Product.isActive":
+		if e.ComplexityRoot.Product.IsActive == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.IsActive(childComplexity), true
+
+	case "Product.isFeatured":
+		if e.ComplexityRoot.Product.IsFeatured == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.IsFeatured(childComplexity), true
+
+	case "Product.mainImage":
+		if e.ComplexityRoot.Product.MainImage == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.MainImage(childComplexity), true
+
+	case "Product.metaDescription":
+		if e.ComplexityRoot.Product.MetaDescription == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.MetaDescription(childComplexity), true
+
+	case "Product.metaTitle":
+		if e.ComplexityRoot.Product.MetaTitle == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.MetaTitle(childComplexity), true
+
+	case "Product.name":
+		if e.ComplexityRoot.Product.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Name(childComplexity), true
+
+	case "Product.price":
+		if e.ComplexityRoot.Product.Price == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Price(childComplexity), true
+
+	case "Product.priceWithTax":
+		if e.ComplexityRoot.Product.PriceWithTax == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.PriceWithTax(childComplexity), true
+
+	case "Product.rating":
+		if e.ComplexityRoot.Product.Rating == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Rating(childComplexity), true
+
+	case "Product.relatedProducts":
+		if e.ComplexityRoot.Product.RelatedProducts == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.RelatedProducts(childComplexity), true
+
+	case "Product.reviewCount":
+		if e.ComplexityRoot.Product.ReviewCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.ReviewCount(childComplexity), true
+
+	case "Product.reviews":
+		if e.ComplexityRoot.Product.Reviews == nil {
+			break
+		}
+
+		args, err := ec.field_Product_reviews_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Product.Reviews(childComplexity, args["first"].(*int32), args["after"].(*string)), true
+
+	case "Product.shortDescription":
+		if e.ComplexityRoot.Product.ShortDescription == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.ShortDescription(childComplexity), true
+
+	case "Product.sku":
+		if e.ComplexityRoot.Product.Sku == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Sku(childComplexity), true
+
+	case "Product.slug":
+		if e.ComplexityRoot.Product.Slug == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Slug(childComplexity), true
+
+	case "Product.stock":
+		if e.ComplexityRoot.Product.Stock == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Stock(childComplexity), true
+
+	case "Product.tags":
+		if e.ComplexityRoot.Product.Tags == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Tags(childComplexity), true
+
+	case "Product.taxRate":
+		if e.ComplexityRoot.Product.TaxRate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.TaxRate(childComplexity), true
+
+	case "Product.updatedAt":
+		if e.ComplexityRoot.Product.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.UpdatedAt(childComplexity), true
+
+	case "Product.variants":
+		if e.ComplexityRoot.Product.Variants == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Product.Variants(childComplexity), true
+
+	case "ProductAttribute.name":
+		if e.ComplexityRoot.ProductAttribute.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductAttribute.Name(childComplexity), true
+
+	case "ProductAttribute.value":
+		if e.ComplexityRoot.ProductAttribute.Value == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductAttribute.Value(childComplexity), true
+
+	case "ProductConnection.edges":
+		if e.ComplexityRoot.ProductConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductConnection.Edges(childComplexity), true
+
+	case "ProductConnection.pageInfo":
+		if e.ComplexityRoot.ProductConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductConnection.PageInfo(childComplexity), true
+
+	case "ProductEdge.cursor":
+		if e.ComplexityRoot.ProductEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductEdge.Cursor(childComplexity), true
+
+	case "ProductEdge.node":
+		if e.ComplexityRoot.ProductEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductEdge.Node(childComplexity), true
+
+	case "ProductImage.altText":
+		if e.ComplexityRoot.ProductImage.AltText == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductImage.AltText(childComplexity), true
+
+	case "ProductImage.id":
+		if e.ComplexityRoot.ProductImage.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductImage.ID(childComplexity), true
+
+	case "ProductImage.sortOrder":
+		if e.ComplexityRoot.ProductImage.SortOrder == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductImage.SortOrder(childComplexity), true
+
+	case "ProductImage.url":
+		if e.ComplexityRoot.ProductImage.URL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductImage.URL(childComplexity), true
+
+	case "ProductVariant.id":
+		if e.ComplexityRoot.ProductVariant.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductVariant.ID(childComplexity), true
+
+	case "ProductVariant.name":
+		if e.ComplexityRoot.ProductVariant.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductVariant.Name(childComplexity), true
+
+	case "ProductVariant.options":
+		if e.ComplexityRoot.ProductVariant.Options == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductVariant.Options(childComplexity), true
+
+	case "ProductVariant.price":
+		if e.ComplexityRoot.ProductVariant.Price == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductVariant.Price(childComplexity), true
+
+	case "ProductVariant.product":
+		if e.ComplexityRoot.ProductVariant.Product == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductVariant.Product(childComplexity), true
+
+	case "ProductVariant.sku":
+		if e.ComplexityRoot.ProductVariant.Sku == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductVariant.Sku(childComplexity), true
+
+	case "ProductVariant.stock":
+		if e.ComplexityRoot.ProductVariant.Stock == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProductVariant.Stock(childComplexity), true
+
+	case "Query.cart":
+		if e.ComplexityRoot.Query.Cart == nil {
+			break
+		}
+
+		args, err := ec.field_Query_cart_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Cart(childComplexity, args["id"].(string)), true
+
+	case "Query.categories":
+		if e.ComplexityRoot.Query.Categories == nil {
+			break
+		}
+
+		args, err := ec.field_Query_categories_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Categories(childComplexity, args["parentId"].(*string)), true
+
+	case "Query.category":
+		if e.ComplexityRoot.Query.Category == nil {
+			break
+		}
+
+		args, err := ec.field_Query_category_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Category(childComplexity, args["id"].(*string), args["slug"].(*string)), true
+
+	case "Query.featuredProducts":
+		if e.ComplexityRoot.Query.FeaturedProducts == nil {
+			break
+		}
+
+		args, err := ec.field_Query_featuredProducts_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.FeaturedProducts(childComplexity, args["limit"].(*int32)), true
+
+	case "Query.me":
+		if e.ComplexityRoot.Query.Me == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.Me(childComplexity), true
+
+	case "Query.myCart":
+		if e.ComplexityRoot.Query.MyCart == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.MyCart(childComplexity), true
+
+	case "Query.myOrders":
+		if e.ComplexityRoot.Query.MyOrders == nil {
+			break
+		}
+
+		args, err := ec.field_Query_myOrders_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.MyOrders(childComplexity, args["first"].(*int32), args["after"].(*string), args["status"].(*model.OrderStatus)), true
+
+	case "Query.order":
+		if e.ComplexityRoot.Query.Order == nil {
+			break
+		}
+
+		args, err := ec.field_Query_order_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Order(childComplexity, args["id"].(string)), true
+
+	case "Query.orderByNumber":
+		if e.ComplexityRoot.Query.OrderByNumber == nil {
+			break
+		}
+
+		args, err := ec.field_Query_orderByNumber_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.OrderByNumber(childComplexity, args["orderNumber"].(string)), true
+
+	case "Query.product":
+		if e.ComplexityRoot.Query.Product == nil {
+			break
+		}
+
+		args, err := ec.field_Query_product_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Product(childComplexity, args["id"].(*string), args["slug"].(*string)), true
+
+	case "Query.products":
+		if e.ComplexityRoot.Query.Products == nil {
+			break
+		}
+
+		args, err := ec.field_Query_products_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Products(childComplexity, args["first"].(*int32), args["after"].(*string), args["filter"].(*model.ProductFilterInput), args["sort"].(*model.ProductSortInput)), true
+
+	case "Query.rootCategories":
+		if e.ComplexityRoot.Query.RootCategories == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.RootCategories(childComplexity), true
+
+	case "Query.searchProducts":
+		if e.ComplexityRoot.Query.SearchProducts == nil {
+			break
+		}
+
+		args, err := ec.field_Query_searchProducts_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.SearchProducts(childComplexity, args["query"].(string), args["first"].(*int32), args["after"].(*string)), true
+
+	case "Query.validateCoupon":
+		if e.ComplexityRoot.Query.ValidateCoupon == nil {
+			break
+		}
+
+		args, err := ec.field_Query_validateCoupon_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ValidateCoupon(childComplexity, args["code"].(string), args["cartId"].(string)), true
+
+	case "Review.body":
+		if e.ComplexityRoot.Review.Body == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.Body(childComplexity), true
+
+	case "Review.createdAt":
+		if e.ComplexityRoot.Review.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.CreatedAt(childComplexity), true
+
+	case "Review.helpfulCount":
+		if e.ComplexityRoot.Review.HelpfulCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.HelpfulCount(childComplexity), true
+
+	case "Review.id":
+		if e.ComplexityRoot.Review.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ID(childComplexity), true
+
+	case "Review.isVerifiedPurchase":
+		if e.ComplexityRoot.Review.IsVerifiedPurchase == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.IsVerifiedPurchase(childComplexity), true
+
+	case "Review.product":
+		if e.ComplexityRoot.Review.Product == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.Product(childComplexity), true
+
+	case "Review.rating":
+		if e.ComplexityRoot.Review.Rating == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.Rating(childComplexity), true
+
+	case "Review.status":
+		if e.ComplexityRoot.Review.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.Status(childComplexity), true
+
+	case "Review.title":
+		if e.ComplexityRoot.Review.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.Title(childComplexity), true
+
+	case "Review.user":
+		if e.ComplexityRoot.Review.User == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.User(childComplexity), true
+
+	case "ReviewConnection.edges":
+		if e.ComplexityRoot.ReviewConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewConnection.Edges(childComplexity), true
+
+	case "ReviewConnection.pageInfo":
+		if e.ComplexityRoot.ReviewConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewConnection.PageInfo(childComplexity), true
+
+	case "ReviewEdge.cursor":
+		if e.ComplexityRoot.ReviewEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewEdge.Cursor(childComplexity), true
+
+	case "ReviewEdge.node":
+		if e.ComplexityRoot.ReviewEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewEdge.Node(childComplexity), true
+
+	case "Shipment.carrier":
+		if e.ComplexityRoot.Shipment.Carrier == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Shipment.Carrier(childComplexity), true
+
+	case "Shipment.deliveredAt":
+		if e.ComplexityRoot.Shipment.DeliveredAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Shipment.DeliveredAt(childComplexity), true
+
+	case "Shipment.estimatedDeliveryAt":
+		if e.ComplexityRoot.Shipment.EstimatedDeliveryAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Shipment.EstimatedDeliveryAt(childComplexity), true
+
+	case "Shipment.id":
+		if e.ComplexityRoot.Shipment.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Shipment.ID(childComplexity), true
+
+	case "Shipment.order":
+		if e.ComplexityRoot.Shipment.Order == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Shipment.Order(childComplexity), true
+
+	case "Shipment.shippedAt":
+		if e.ComplexityRoot.Shipment.ShippedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Shipment.ShippedAt(childComplexity), true
+
+	case "Shipment.status":
+		if e.ComplexityRoot.Shipment.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Shipment.Status(childComplexity), true
+
+	case "Shipment.trackingNumber":
+		if e.ComplexityRoot.Shipment.TrackingNumber == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Shipment.TrackingNumber(childComplexity), true
+
+	case "Shipment.trackingUrl":
+		if e.ComplexityRoot.Shipment.TrackingURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Shipment.TrackingURL(childComplexity), true
+
+	case "StockInfo.isBackorderable":
+		if e.ComplexityRoot.StockInfo.IsBackorderable == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StockInfo.IsBackorderable(childComplexity), true
+
+	case "StockInfo.isInStock":
+		if e.ComplexityRoot.StockInfo.IsInStock == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StockInfo.IsInStock(childComplexity), true
+
+	case "StockInfo.isLowStock":
+		if e.ComplexityRoot.StockInfo.IsLowStock == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StockInfo.IsLowStock(childComplexity), true
+
+	case "StockInfo.lowStockThreshold":
+		if e.ComplexityRoot.StockInfo.LowStockThreshold == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StockInfo.LowStockThreshold(childComplexity), true
+
+	case "StockInfo.quantity":
+		if e.ComplexityRoot.StockInfo.Quantity == nil {
+			break
+		}
+
+		return e.ComplexityRoot.StockInfo.Quantity(childComplexity), true
+
+	case "Subscription.orderStatusUpdated":
+		if e.ComplexityRoot.Subscription.OrderStatusUpdated == nil {
+			break
+		}
+
+		args, err := ec.field_Subscription_orderStatusUpdated_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Subscription.OrderStatusUpdated(childComplexity, args["orderId"].(string)), true
+
+	case "Subscription.stockUpdated":
+		if e.ComplexityRoot.Subscription.StockUpdated == nil {
+			break
+		}
+
+		args, err := ec.field_Subscription_stockUpdated_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Subscription.StockUpdated(childComplexity, args["productId"].(string)), true
+
+	case "User.addresses":
+		if e.ComplexityRoot.User.Addresses == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.Addresses(childComplexity), true
+
+	case "User.avatarUrl":
+		if e.ComplexityRoot.User.AvatarURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.AvatarURL(childComplexity), true
+
+	case "User.createdAt":
+		if e.ComplexityRoot.User.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.CreatedAt(childComplexity), true
+
+	case "User.defaultAddress":
+		if e.ComplexityRoot.User.DefaultAddress == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.DefaultAddress(childComplexity), true
+
+	case "User.email":
+		if e.ComplexityRoot.User.Email == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.Email(childComplexity), true
 
 	case "User.id":
 		if e.ComplexityRoot.User.ID == nil {
@@ -125,6 +2082,60 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.User.Name(childComplexity), true
 
+	case "User.orders":
+		if e.ComplexityRoot.User.Orders == nil {
+			break
+		}
+
+		args, err := ec.field_User_orders_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.User.Orders(childComplexity, args["first"].(*int32), args["after"].(*string)), true
+
+	case "User.phoneNumber":
+		if e.ComplexityRoot.User.PhoneNumber == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.PhoneNumber(childComplexity), true
+
+	case "User.reviews":
+		if e.ComplexityRoot.User.Reviews == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.Reviews(childComplexity), true
+
+	case "User.updatedAt":
+		if e.ComplexityRoot.User.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.UpdatedAt(childComplexity), true
+
+	case "User.wishlist":
+		if e.ComplexityRoot.User.Wishlist == nil {
+			break
+		}
+
+		return e.ComplexityRoot.User.Wishlist(childComplexity), true
+
+	case "VariantOption.name":
+		if e.ComplexityRoot.VariantOption.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VariantOption.Name(childComplexity), true
+
+	case "VariantOption.value":
+		if e.ComplexityRoot.VariantOption.Value == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VariantOption.Value(childComplexity), true
+
 	}
 	return 0, false
 }
@@ -133,7 +2144,11 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	opCtx := graphql.GetOperationContext(ctx)
 	ec := newExecutionContext(opCtx, e, make(chan graphql.DeferredResult))
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
-		ec.unmarshalInputNewTodo,
+		ec.unmarshalInputAddressInput,
+		ec.unmarshalInputCreateReviewInput,
+		ec.unmarshalInputPlaceOrderInput,
+		ec.unmarshalInputProductFilterInput,
+		ec.unmarshalInputProductSortInput,
 	)
 	first := true
 
@@ -183,6 +2198,23 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 				Data: buf.Bytes(),
 			}
 		}
+	case ast.Subscription:
+		next := ec._Subscription(ctx, opCtx.Operation.SelectionSet)
+
+		var buf bytes.Buffer
+		return func(ctx context.Context) *graphql.Response {
+			buf.Reset()
+			data := next(ctx)
+
+			if data == nil {
+				return nil
+			}
+			data.MarshalGQL(&buf)
+
+			return &graphql.Response{
+				Data: buf.Bytes(),
+			}
+		}
 
 	default:
 		return graphql.OneShot(graphql.ErrorResponse(ctx, "unsupported GraphQL operation"))
@@ -209,33 +2241,455 @@ func newExecutionContext(
 }
 
 var sources = []*ast.Source{
-	{Name: "../schema/schema.graphqls", Input: `# GraphQL schema example
-#
-# https://gqlgen.com/getting-started/
-
-type Todo {
-  id: ID!
-  text: String!
-  done: Boolean!
+	{Name: "../schema/auth.graphqls", Input: `type AuthPayload {
+  accessToken: String!
+  refreshToken: String!
   user: User!
+}
+
+extend type Mutation {
+  register(email: String!, password: String!, name: String!): AuthPayload!
+  login(email: String!, password: String!): AuthPayload!
+  logout: Boolean!
+  refreshToken(refreshToken: String!): AuthPayload!
+  requestPasswordReset(email: String!): Boolean!
+  resetPassword(token: String!, newPassword: String!): Boolean!
+}
+`, BuiltIn: false},
+	{Name: "../schema/cart.graphqls", Input: `enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+type Coupon {
+  id: ID!
+  code: String!
+  description: String
+  discountType: DiscountType!
+  discountValue: Decimal!
+  minimumOrderAmount: Decimal
+  maximumDiscountAmount: Decimal
+  expiresAt: DateTime
+  isValid: Boolean!
+}
+
+type Cart {
+  id: ID!
+  items: [CartItem!]!
+  itemCount: Int!
+  subtotal: Decimal!
+  discount: Decimal!
+  shippingFee: Decimal
+  tax: Decimal!
+  total: Decimal!
+  couponCode: String
+  appliedCoupon: Coupon
+  updatedAt: DateTime!
+}
+
+type CartItem {
+  id: ID!
+  product: Product!
+  variant: ProductVariant
+  quantity: Int!
+  unitPrice: Decimal!
+  subtotal: Decimal!
+}
+
+extend type Query {
+  cart(id: ID!): Cart
+  myCart: Cart
+  validateCoupon(code: String!, cartId: ID!): Coupon
+}
+
+extend type Mutation {
+  createCart: Cart!
+  addToCart(cartId: ID!, productId: ID!, variantId: ID, quantity: Int!): Cart!
+  updateCartItem(cartId: ID!, itemId: ID!, quantity: Int!): Cart!
+  removeFromCart(cartId: ID!, itemId: ID!): Cart!
+  clearCart(cartId: ID!): Cart!
+  applyCoupon(cartId: ID!, code: String!): Cart!
+  removeCoupon(cartId: ID!): Cart!
+}
+`, BuiltIn: false},
+	{Name: "../schema/common.graphqls", Input: `enum SortOrder {
+  ASC
+  DESC
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+  totalCount: Int!
+}
+`, BuiltIn: false},
+	{Name: "../schema/order.graphqls", Input: `enum OrderStatus {
+  PENDING
+  PAYMENT_PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  BANK_TRANSFER
+  CONVENIENCE_STORE
+  PAY_PAY
+  AMAZON_PAY
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum ShipmentStatus {
+  PREPARING
+  SHIPPED
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED
+}
+
+type Order {
+  id: ID!
+  orderNumber: String!
+  user: User!
+  status: OrderStatus!
+  items: [OrderItem!]!
+  shippingAddress: Address!
+  billingAddress: Address
+  subtotal: Decimal!
+  discount: Decimal!
+  shippingFee: Decimal!
+  tax: Decimal!
+  total: Decimal!
+  coupon: Coupon
+  payment: Payment!
+  shipment: Shipment
+  notes: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type OrderItem {
+  id: ID!
+  product: Product!
+  variant: ProductVariant
+  productName: String!
+  variantName: String
+  quantity: Int!
+  unitPrice: Decimal!
+  subtotal: Decimal!
+}
+
+type OrderConnection {
+  edges: [OrderEdge!]!
+  pageInfo: PageInfo!
+}
+
+type OrderEdge {
+  cursor: String!
+  node: Order!
+}
+
+type Payment {
+  id: ID!
+  order: Order!
+  method: PaymentMethod!
+  status: PaymentStatus!
+  amount: Decimal!
+  transactionId: String
+  paidAt: DateTime
+  createdAt: DateTime!
+}
+
+type Shipment {
+  id: ID!
+  order: Order!
+  carrier: String!
+  trackingNumber: String
+  trackingUrl: String
+  estimatedDeliveryAt: DateTime
+  shippedAt: DateTime
+  deliveredAt: DateTime
+  status: ShipmentStatus!
+}
+
+input PlaceOrderInput {
+  cartId: ID!
+  shippingAddressId: ID!
+  billingAddressId: ID
+  paymentMethod: PaymentMethod!
+  notes: String
+}
+
+extend type Query {
+  order(id: ID!): Order
+  orderByNumber(orderNumber: String!): Order
+  myOrders(first: Int, after: String, status: OrderStatus): OrderConnection!
+}
+
+extend type Mutation {
+  placeOrder(input: PlaceOrderInput!): Order!
+  cancelOrder(id: ID!, reason: String): Order!
+}
+`, BuiltIn: false},
+	{Name: "../schema/product.graphqls", Input: `enum ProductSortField {
+  PRICE
+  CREATED_AT
+  NAME
+  POPULARITY
+  RATING
+}
+
+type Category {
+  id: ID!
+  name: String!
+  slug: String!
+  description: String
+  imageUrl: String
+  parent: Category
+  children: [Category!]!
+  products(first: Int, after: String, filter: ProductFilterInput): ProductConnection!
+  productCount: Int!
+}
+
+type Product {
+  id: ID!
+  name: String!
+  slug: String!
+  description: String!
+  shortDescription: String
+  sku: String!
+  price: Decimal!
+  compareAtPrice: Decimal
+  taxRate: Decimal!
+  priceWithTax: Decimal!
+  currency: String!
+  category: Category!
+  tags: [String!]!
+  images: [ProductImage!]!
+  mainImage: ProductImage
+  variants: [ProductVariant!]!
+  defaultVariant: ProductVariant
+  attributes: [ProductAttribute!]!
+  stock: StockInfo!
+  rating: Float
+  reviewCount: Int!
+  reviews(first: Int, after: String): ReviewConnection!
+  relatedProducts: [Product!]!
+  isActive: Boolean!
+  isFeatured: Boolean!
+  metaTitle: String
+  metaDescription: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type ProductImage {
+  id: ID!
+  url: String!
+  altText: String
+  sortOrder: Int!
+}
+
+type ProductVariant {
+  id: ID!
+  product: Product!
+  name: String!
+  sku: String!
+  price: Decimal
+  stock: StockInfo!
+  options: [VariantOption!]!
+}
+
+type VariantOption {
+  name: String!
+  value: String!
+}
+
+type ProductAttribute {
+  name: String!
+  value: String!
+}
+
+type StockInfo {
+  quantity: Int!
+  isInStock: Boolean!
+  isBackorderable: Boolean!
+  lowStockThreshold: Int
+  isLowStock: Boolean!
+}
+
+type ProductConnection {
+  edges: [ProductEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ProductEdge {
+  cursor: String!
+  node: Product!
+}
+
+input ProductFilterInput {
+  categoryId: ID
+  categorySlug: String
+  priceMin: Decimal
+  priceMax: Decimal
+  tags: [String!]
+  inStockOnly: Boolean
+  ratingMin: Float
+  search: String
+}
+
+input ProductSortInput {
+  field: ProductSortField!
+  order: SortOrder!
+}
+
+extend type Query {
+  category(id: ID, slug: String): Category
+  categories(parentId: ID): [Category!]!
+  rootCategories: [Category!]!
+  product(id: ID, slug: String): Product
+  products(
+    first: Int
+    after: String
+    filter: ProductFilterInput
+    sort: ProductSortInput
+  ): ProductConnection!
+  featuredProducts(limit: Int): [Product!]!
+  searchProducts(query: String!, first: Int, after: String): ProductConnection!
+}
+`, BuiltIn: false},
+	{Name: "../schema/review.graphqls", Input: `enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+type Review {
+  id: ID!
+  product: Product!
+  user: User!
+  rating: Int!
+  title: String
+  body: String!
+  status: ReviewStatus!
+  helpfulCount: Int!
+  isVerifiedPurchase: Boolean!
+  createdAt: DateTime!
+}
+
+type ReviewConnection {
+  edges: [ReviewEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ReviewEdge {
+  cursor: String!
+  node: Review!
+}
+
+input CreateReviewInput {
+  productId: ID!
+  rating: Int!
+  title: String
+  body: String!
+}
+
+extend type Mutation {
+  createReview(input: CreateReviewInput!): Review!
+  updateReview(id: ID!, rating: Int, title: String, body: String): Review!
+  deleteReview(id: ID!): Boolean!
+  markReviewHelpful(id: ID!): Review!
+}
+`, BuiltIn: false},
+	{Name: "../schema/schema.graphqls", Input: `scalar DateTime
+scalar Decimal
+scalar Upload
+
+type Query
+type Mutation
+type Subscription
+`, BuiltIn: false},
+	{Name: "../schema/subscription.graphqls", Input: `extend type Subscription {
+  orderStatusUpdated(orderId: ID!): Order!
+  stockUpdated(productId: ID!): StockInfo!
+}
+`, BuiltIn: false},
+	{Name: "../schema/user.graphqls", Input: `enum AddressType {
+  HOME
+  WORK
+  OTHER
+}
+
+type Address {
+  id: ID!
+  type: AddressType!
+  postalCode: String!
+  prefecture: String!
+  city: String!
+  street: String!
+  building: String
+  recipientName: String!
+  phoneNumber: String!
+  isDefault: Boolean!
+}
+
+input AddressInput {
+  type: AddressType!
+  postalCode: String!
+  prefecture: String!
+  city: String!
+  street: String!
+  building: String
+  recipientName: String!
+  phoneNumber: String!
+  isDefault: Boolean
 }
 
 type User {
   id: ID!
+  email: String!
   name: String!
+  phoneNumber: String
+  avatarUrl: String
+  addresses: [Address!]!
+  defaultAddress: Address
+  orders(first: Int, after: String): OrderConnection!
+  wishlist: [Product!]!
+  reviews: [Review!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
 }
 
-type Query {
-  todos: [Todo!]!
+extend type Query {
+  me: User
 }
 
-input NewTodo {
-  text: String!
-  userId: String!
-}
-
-type Mutation {
-  createTodo(input: NewTodo!): Todo!
+extend type Mutation {
+  updateProfile(name: String, phoneNumber: String): User!
+  updateEmail(newEmail: String!, password: String!): User!
+  updatePassword(currentPassword: String!, newPassword: String!): Boolean!
+  uploadAvatar(file: Upload!): User!
+  addToWishlist(productId: ID!): User!
+  removeFromWishlist(productId: ID!): User!
+  addAddress(input: AddressInput!): Address!
+  updateAddress(id: ID!, input: AddressInput!): Address!
+  deleteAddress(id: ID!): Boolean!
+  setDefaultAddress(id: ID!): User!
 }
 `, BuiltIn: false},
 }
